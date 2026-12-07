@@ -82,7 +82,7 @@ const GAMES = [
       "Simultaneous dead shuttles on opposite sides, or a mid-air collision = let (replay).",
       "Smashing allowed."
     ] },
-  { id: "g8", n: 8, name: "King of the Court Team Relay", round: 4, court: "B", slots: 6, format: "Team relay, singles (6 each)",
+  { id: "g8", n: 8, name: "King of the Court Team Relay", round: 4, court: "B", slots: 7, format: "Team relay, singles (7 each)",
     twist: "Winner stays, loser goes to the back of the line.",
     rules: [
       "One player per side on court, singles, full court. Others queue behind the baseline.",
@@ -130,4 +130,4 @@ const EXTRAS = [
 ];
 
 const ROSTER_SIZE = 10; // players per team
-const FAIR_MIN = 2, FAIR_MAX = 3;
+const FAIR_MIN = 3, FAIR_MAX = 3;

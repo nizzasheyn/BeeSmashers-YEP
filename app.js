@@ -234,22 +234,21 @@ function autofill() {
   });
   save(); render(); toast("Lineup filled. Adjust as needed.");
 }
-// Deterministic fair assignment: fill rounds in order, picking the least-played eligible players.
+// Fixed fair rotation for 10 players: everyone plays exactly 3 games, never two games in the same round.
+// Values are player indexes (0-9). Slot counts match the games in data.js.
+const FAIR_PLAN = {
+  g1: [1, 5, 3],            // R1
+  g5: [0, 2, 4, 6],         // R1
+  g2: [1, 8],               // R2
+  g3: [0, 7, 9],            // R2
+  g4: [2, 3, 4, 5, 6, 8],   // R3
+  g6: [7, 9],               // R3
+  g7: [0, 1, 2],            // R4
+  g8: [3, 4, 5, 6, 7, 8, 9] // R4
+};
 function buildFair() {
-  const cnt = Array(ROSTER_SIZE).fill(0), res = {};
-  for (let r = 1; r <= 4; r++) {
-    const inRound = new Set();
-    GAMES.filter(g => g.round === r).sort((a, b) => b.slots - a.slots).forEach(g => {
-      const pick = [];
-      for (let k = 0; k < g.slots; k++) {
-        const c = [...Array(ROSTER_SIZE).keys()].filter(p => !inRound.has(p))
-          .sort((a, b) => cnt[a] - cnt[b] || a - b)[0];
-        if (c === undefined) break;
-        pick.push(c); inRound.add(c); cnt[c]++;
-      }
-      res[g.id] = pick;
-    });
-  }
+  const res = {};
+  GAMES.forEach(g => { res[g.id] = (FAIR_PLAN[g.id] || []).slice(0, g.slots); });
   return res;
 }
 
