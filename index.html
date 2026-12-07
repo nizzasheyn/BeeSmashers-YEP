@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e78">
+<title>YEP Badminton Game Hub</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="title">🏸 Not Your Typical Badminton Game</div>
+  <div class="sub">YEP · Dec 11, 2026 · 8–11 PM · Hoops &amp; Rackets</div>
+</header>
+<main id="view"></main>
+<nav id="nav">
+  <button data-tab="schedule"><span>🕗</span>Schedule</button>
+  <button data-tab="games"><span>📖</span>Games</button>
+  <button data-tab="players"><span>👥</span>Players</button>
+  <button data-tab="standings"><span>🏆</span>Standings</button>
+  <button data-tab="more"><span>⚙️</span>More</button>
+</nav>
+<div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
