@@ -4,7 +4,7 @@ A phone-friendly web app for team leaders at **Not Your Typical Badminton Game**
 
 **What it does**
 - **Schedule:** the 8 PM to 11 PM court schedule. On event day it highlights the current and next block.
-- **Games:** the rules and twist for all 8 games, plus Prize Drop, Best Attire and Raffle.
+- **Games:** the rules and twist for all 8 games, plus Best Attire and Raffle.
 - **Players:** type your 10 roster names, then pick who plays each game. It shows each player's game count, warns about same-round clashes, and can auto-fill a fair lineup.
 - **Standings:** enter each game's score. Win = 3 points, loss = 1. It keeps a running total and shows who leads.
 - **More:** rename teams, share data with the other leader, back up and restore, reset.

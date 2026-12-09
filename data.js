@@ -101,22 +101,14 @@ const SCHEDULE = [
   { id: "b1", name: "Break 1", min: 15, note: "Raffle draw #1. Best Attire runway and voting opens." },
   { id: "r3", name: "Round 3", min: 20, round: 3 },
   { id: "r4", name: "Round 4", min: 20, round: 4 },
-  { id: "b2", name: "Break 2", min: 15, note: "Raffle draw #2. Game master scatters Prize Drop prizes." },
-  { id: "bn", name: "Prize Drop (free game)", min: 15, note: "Everyone gets one serve. Shuttle lands on a prize, you win it. Court B free for a tie-break." },
-  { id: "bf", name: "Buffer", min: 5, note: "Overruns, tie-break, count Best Attire votes." },
+  { id: "b2", name: "Break 2", min: 15, note: "Raffle draw #2. Best Attire voting closes." },
+  { id: "bf", name: "Buffer", min: 15, note: "Overruns, tie-break, count Best Attire votes." },
   { id: "aw", name: "Awards & final raffle", min: 20, note: "Winning team, Best Sports Attire, final raffle, photos." },
   { id: "cl", name: "Clear courts", min: 10, note: "Take down mats and tape. Restore the net." }
 ];
 const START_MIN = 20 * 60; // 8:00 PM
 
 const EXTRAS = [
-  { title: "Prize Drop (free bonus game)", items: [
-    "The game master scatters small prizes on one half of the court.",
-    "Each player serves ONCE, underhand, from the other side.",
-    "If the shuttle lands on a prize, you win it.",
-    "Edge cases (touching two prizes, on a line): game master decides.",
-    "Not scored for standings."
-  ] },
   { title: "Best Sports Attire", items: [
     "Any sport that is NOT badminton (basketball, swim, football...). Optional but recommended.",
     "Won by fan favorite vote. One vote each, no voting for yourself.",
