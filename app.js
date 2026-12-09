@@ -34,10 +34,6 @@ const getSlots = (gid, t) => {
 };
 
 /* ---------- derived data ---------- */
-// Finale rotation: roster is a ring of 10. Shift k puts players 2k..2k+5 (wrapping) on court, so each plays 3 of 5 shifts.
-function finaleRotation(t) {
-  return Array.from({ length: 5 }, (_, k) => Array.from({ length: 6 }, (_, j) => pname(t, (2 * k + j) % ROSTER_SIZE)));
-}
 function gamesCount(t) {
   const c = Array(ROSTER_SIZE).fill(0);
   GAMES.forEach(g => getSlots(g.id, t).forEach(v => { if (v !== "") c[v]++; }));
@@ -46,7 +42,7 @@ function gamesCount(t) {
 function clashes(t) {
   const out = [];
   for (let p = 0; p < ROSTER_SIZE; p++) {
-    for (let r = 1; r <= 4; r++) {
+    for (let r = 1; r <= 5; r++) {
       const gs = GAMES.filter(g => g.round === r && getSlots(g.id, t).includes(p));
       if (gs.length > 1) out.push(`${pname(t, p)} is in two Round ${r} games (G${gs.map(g => g.n).join(" and G")})`);
     }
@@ -123,18 +119,18 @@ function vPlayers() {
   let h = `<h2>Assign Players</h2>
   <div class="seg">${S.teams.map((tm, i) => `<button data-team="${i}" class="${i === t ? "on" : ""}">${esc(tm.name)}</button>`).join("")}</div>`;
   const counts = gamesCount(t), cl = clashes(t);
-  const needed = GAMES.filter(g => !g.everyone).reduce((a, g) => a + g.slots, 0);
-  h += `<div class="card"><div class="row sp"><b>Roster (${ROSTER_SIZE})</b><span class="muted">${needed} slots to fill + the Finale</span></div>
+  const needed = GAMES.reduce((a, g) => a + g.slots, 0);
+  h += `<div class="card"><div class="row sp"><b>Roster (${ROSTER_SIZE})</b><span class="muted">${needed} game slots to fill</span></div>
     <div class="muted" style="margin-bottom:6px">Type names. Empty names show as "Player N".</div>`;
   for (let i = 0; i < ROSTER_SIZE; i++) {
     const c = counts[i];
     const badge = c < FAIR_MIN ? `<span class="pill bad">${c} games</span>` : c > FAIR_MAX ? `<span class="pill bad">${c} games</span>` : `<span class="pill ok">${c} games</span>`;
     h += `<div class="row" style="margin-bottom:6px"><span class="muted" style="width:20px">${i + 1}</span><input type="text" data-roster="${i}" value="${esc(S.teams[t].players[i])}" placeholder="Player ${i + 1}" maxlength="30"><span style="min-width:72px;text-align:right">${badge}</span></div>`;
   }
-  h += `<div class="muted">Target: ${FAIR_MIN} games each, plus the Finale (everyone plays).</div></div>`;
+  h += `<div class="muted">Target: ${FAIR_MIN} to ${FAIR_MAX} games each.</div></div>`;
   if (cl.length) h += `<div class="warnbox"><b>Check these:</b><br>${cl.map(esc).join("<br>")}</div>`;
-  for (let r = 1; r <= 4; r++) {
-    h += `<h3>Round ${r}</h3>`;
+  for (let r = 1; r <= 5; r++) {
+    h += `<h3>${r === 5 ? "Finale" : "Round " + r}</h3>`;
     GAMES.filter(g => g.round === r).forEach(g => {
       const sl = getSlots(g.id, t);
       h += `<div class="card"><div class="row sp"><b>G${g.n}. ${esc(g.name)}</b><span class="pill">Court ${g.court}</span></div><div class="muted" style="margin-bottom:6px">${g.slots} players needed</div><div class="slots">`;
@@ -145,8 +141,6 @@ function vPlayers() {
       h += `</div></div>`;
     });
   }
-  h += `<h3>Finale: G9. Shuttle Stampede</h3><div class="card"><div class="muted" style="margin-bottom:6px">6 per team on court at a time. 5 shifts of 2 minutes; everyone plays exactly 3 shifts. Roster order matters.</div>` +
-    finaleRotation(t).map((names, k) => `<div style="margin:4px 0"><b>Shift ${k + 1}:</b> ${names.map(esc).join(", ")}</div>`).join("") + `</div>`;
   h += `<button class="btn sec" id="autofill">Auto-fill a fair lineup</button><button class="btn red" id="clearlineup">Clear this team's lineup</button>`;
   return h;
 }
@@ -240,17 +234,18 @@ function autofill() {
   });
   save(); render(); toast("Lineup filled. Adjust as needed.");
 }
-// Fixed fair rotation for 10 players: everyone plays exactly 3 games, never two games in the same round.
+// Fixed rotation for 10 players, never two games in the same round (Finale is its own round).
 // Values are player indexes (0-9). Slot counts match the games in data.js.
 const FAIR_PLAN = {
-  g1: [1, 5, 3],            // R1
-  g5: [0, 2, 4, 6],         // R1
-  g2: [1, 8],               // R2
-  g3: [0, 7, 9],            // R2
-  g4: [2, 3, 4, 5, 6, 8],   // R3
-  g6: [7, 9],               // R3
-  g7: [0, 1, 2],            // R4
-  g8: [3, 4, 5, 6, 7, 8, 9] // R4
+  g1: [0, 1, 2],              // R1 Court A
+  g2: [3, 4, 5],              // R1 Court B
+  g3: [6, 7],                 // R2
+  g4: [8, 9, 0],              // R2
+  g5: [0, 1, 2, 3, 4, 5],     // R3
+  g6: [6, 7, 8, 9],           // R3
+  g7: [1, 2, 3],              // R4
+  g8: [4, 5, 6, 7, 8, 9, 0],  // R4
+  g9: [6, 7, 8, 9, 1, 2]      // Finale
 };
 function buildFair() {
   const res = {};

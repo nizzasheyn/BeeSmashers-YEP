@@ -13,19 +13,33 @@ const GENERAL_RULES = [
   "Court shoes are required for everyone. No exceptions."
 ];
 
-// round: 1-4. court: A or B. slots: players needed per team.
+// round: 1-5 (5 = finale). court: A or B. slots: players needed per team.
 const GAMES = [
-  { id: "g1", n: 1, name: "Hot Potato Trio", round: 1, court: "A", slots: 3, format: "3 v 3",
-    twist: "The player who just returned the shuttle cannot make the next return for their side. Smashing is allowed.",
+  { id: "g1", n: 1, name: "Hit & Pose", round: 1, court: "A", slots: 3, format: "3 v 3 (Court A)",
+    twist: "After every hit, act out your sport. And the player who just returned cannot make the next return for their side.",
     rules: [
-      "Each side returns with ONE hit per return.",
-      "Whoever just returned (or served) cannot make the next return for their side. A teammate must.",
-      "Example: A1 serves, B1 returns. A1 may NOT receive, but A2 or A3 may. Then B2 or B3 must return.",
-      "The serve counts as the server's turn.",
-      "Breaking the rotation = fault, point to the other side.",
+      "3 v 3 on the doubles court. Smashing is allowed. Games 1 and 2 are played at the same time, one on each court, and each is scored separately.",
+      "Hot potato rule: the player who just returned (or served) cannot make the next return for their side. A teammate must. Example: A1 serves, B1 returns. A1 may NOT receive, but A2 or A3 may. Then B2 or B3 must return.",
+      "One hit per return. The serve counts as the server's turn.",
+      "Pose rule: every time you hit the shuttle (including serves), act out your sport right after, a clear mime of about 2 seconds. Basketball = dribble and shoot, swimming = freestyle stroke, boxing = jab-jab-hook, football = penalty kick, golf = full swing.",
+      "No sports attire? Draw a sport card from the referee. That is your sport for the match.",
+      "You may pose while the shuttle is in the air. Teammates keep playing.",
+      "Faults (point to the other side): breaking the rotation, skipping or a lazy pose (referee and crowd decide), plus any normal fault.",
       "Players rotate one position clockwise after each point."
     ] },
-  { id: "g2", n: 2, name: "Wrong Hand Friday", round: 2, court: "A", slots: 2, format: "2 v 2",
+  { id: "g2", n: 2, name: "Hit & Pose", round: 1, court: "B", slots: 3, format: "3 v 3 (Court B)",
+    twist: "After every hit, act out your sport. And the player who just returned cannot make the next return for their side.",
+    rules: [
+      "3 v 3 on the doubles court. Smashing is allowed. Games 1 and 2 are played at the same time, one on each court, and each is scored separately.",
+      "Hot potato rule: the player who just returned (or served) cannot make the next return for their side. A teammate must. Example: A1 serves, B1 returns. A1 may NOT receive, but A2 or A3 may. Then B2 or B3 must return.",
+      "One hit per return. The serve counts as the server's turn.",
+      "Pose rule: every time you hit the shuttle (including serves), act out your sport right after, a clear mime of about 2 seconds. Basketball = dribble and shoot, swimming = freestyle stroke, boxing = jab-jab-hook, football = penalty kick, golf = full swing.",
+      "No sports attire? Draw a sport card from the referee. That is your sport for the match.",
+      "You may pose while the shuttle is in the air. Teammates keep playing.",
+      "Faults (point to the other side): breaking the rotation, skipping or a lazy pose (referee and crowd decide), plus any normal fault.",
+      "Players rotate one position clockwise after each point."
+    ] },
+  { id: "g3", n: 3, name: "Wrong Hand Friday", round: 2, court: "A", slots: 2, format: "2 v 2",
     twist: "Everyone plays with their non-dominant hand, including serves.",
     rules: [
       "Racket stays in the non-dominant hand for the whole game.",
@@ -33,7 +47,7 @@ const GAMES = [
       "Tell the referee your dominant hand before the game.",
       "Ambidextrous: use the hand you write with less. Referee decides."
     ] },
-  { id: "g3", n: 3, name: "The Third Wheel", round: 2, court: "B", slots: 3, format: "3 v 3 (linked trios)",
+  { id: "g4", n: 4, name: "The Third Wheel", round: 2, court: "B", slots: 3, format: "3 v 3 (linked trios)",
     twist: "Two outer players hold a racket in one hand and hold the middle player with the other. The middle player has no racket.",
     rules: [
       "Trio stands in a line: hitter, middle player, hitter.",
@@ -44,7 +58,7 @@ const GAMES = [
       "Uncomfortable? Swap out between rallies. Keep it light and respectful.",
       "Move in a controlled way. Let go if anyone loses balance."
     ] },
-  { id: "g4", n: 4, name: "Midcourt Crisis", round: 3, court: "A", slots: 6, format: "Whole team v whole team (6 each)",
+  { id: "g5", n: 5, name: "Midcourt Crisis", round: 3, court: "A", slots: 6, format: "Whole team v whole team (6 each)",
     twist: "Midcourt returns only. No smashing and no drop shots. Hit once, then go to the back of your line.",
     rules: [
       "One player per side on court. The rest wait in a line behind the baseline.",
@@ -54,7 +68,7 @@ const GAMES = [
       "After you hit, leave the court and join the back of your line. The next player steps in.",
       "Two players of the same side hitting in one exchange = fault."
     ] },
-  { id: "g5", n: 5, name: "Sit Happens", round: 1, court: "B", slots: 4, format: "4 v 4, seated on the floor",
+  { id: "g6", n: 6, name: "Sit Happens", round: 3, court: "B", slots: 4, format: "4 v 4, seated on the floor",
     twist: "Stay on the floor. No standing or kneeling. Rolling is allowed.",
     rules: [
       "Singles width, half-length court. Net lowered if possible.",
@@ -63,17 +77,6 @@ const GAMES = [
       "Any serve style is allowed, as long as the server is seated.",
       "Max 2 hits per team per return. A third touch is a fault.",
       "No pushing or tackling. Keep rackets low."
-    ] },
-  { id: "g6", n: 6, name: "Hit & Pose", round: 3, court: "B", slots: 2, format: "2 v 2",
-    twist: "After every hit, the hitter acts out their sport (the one on their attire) before the shuttle comes back.",
-    rules: [
-      "Normal doubles on the doubles court. All shots allowed, smashing included.",
-      "Every time you hit the shuttle (including serves), you must act out your sport right after: a clear, visible mime of about 2 seconds.",
-      "Examples: basketball = dribble and shoot, swimming = freestyle stroke, boxing = jab-jab-hook, football = penalty kick, golf = full swing.",
-      "No sports attire? Draw a sport card from the referee before the game. That's your sport for the match.",
-      "You may do the act-out while the shuttle is in the air. Your partner keeps playing normally.",
-      "Skipping or doing a lazy act-out after a hit is a fault. The referee (and the crowd) call it. The point goes to the other side.",
-      "Make it big. The crowd can cheer. Referee decides if a mime was clear enough."
     ] },
   { id: "g7", n: 7, name: "Double Trouble", round: 4, court: "A", slots: 3, format: "3 v 3",
     twist: "Two shuttles are in play at once. If either one goes dead, the rally ends.",
@@ -95,25 +98,24 @@ const GAMES = [
       "Crown bonus: 3 rally wins in a row = 2 points on the third win, then the king exits.",
       "First team to 11 or more wins."
     ] },
-  { id: "g9", n: 9, name: "Shuttle Stampede", round: 5, court: "A + B", slots: 10, everyone: true, format: "Whole team, 6 v 6 on court at a time, rotating",
+  { id: "g9", n: 9, name: "Shuttle Stampede", round: 5, court: "A + B", slots: 6, format: "6 v 6, both courts side by side",
     twist: "Two courts side by side, two shuttles in play, and a shuttle can cross ANY net at any time.",
     rules: [
-      "Two courts side by side. Team A holds one end of both courts, Team B the other end. Each team spreads its 6 players across its two half-courts however it likes.",
+      "Two courts side by side. Each team holds one end of both courts and spreads its 6 players across its two half-courts however it likes.",
       "Two shuttles are in play at once. A shuttle may be hit over EITHER net, at any time. Players may hit any shuttle on their side.",
       "Each side may touch a shuttle at most 2 times before it crosses a net, and never twice in a row by the same player (no double touch). A double touch is a fault.",
       "A shuttle goes dead when it lands in bounds on a team's half-court, goes out, hits a net and drops, or a fault is called. The team it landed on (or whose player hit it out) concedes 1 point to the other team.",
       "The scoring team serves the dead shuttle straight back into play, underhand from its baseline, over either net. No waiting.",
-      "Rotation so everyone plays equally: the game has 5 shifts of 2 minutes. Each shift, 2 players swap out and 2 swap in. Every player is on court for exactly 3 of the 5 shifts. Swaps happen on the whistle.",
-      "Total play time is 10 minutes. The team with more points at the end wins. A tie is settled by the next shuttle to go dead.",
+      "The game runs for 10 minutes. The team with more points at the end wins. A tie is settled by the next shuttle to go dead.",
       "Safety: crowded courts. Call 'mine!', keep swings short and controlled, and stop at once on the referee's whistle."
     ] }
 ];
 
 const SCHEDULE = [
-  { id: "ci", name: "Check-in & warm-up", min: 20, note: "Collect balances, raffle tickets. Court B set up for Game 5." },
+  { id: "ci", name: "Check-in & warm-up", min: 20, note: "Collect balances, raffle tickets. Hand out sport cards to anyone without sports attire." },
   { id: "r1", name: "Round 1", min: 20, round: 1 },
   { id: "r2", name: "Round 2", min: 20, round: 2 },
-  { id: "b1", name: "Break 1", min: 15, note: "Raffle draw #1. Best Attire runway and voting opens." },
+  { id: "b1", name: "Break 1", min: 15, note: "Raffle draw #1. Best Attire runway and voting opens. Set up Court B for Sit Happens (mats, lowered net)." },
   { id: "r3", name: "Round 3", min: 20, round: 3 },
   { id: "r4", name: "Round 4", min: 20, round: 4 },
   { id: "b2", name: "Break 2", min: 10, note: "Raffle draw #2. Best Attire voting closes." },
@@ -138,4 +140,4 @@ const EXTRAS = [
 ];
 
 const ROSTER_SIZE = 10; // players per team
-const FAIR_MIN = 3, FAIR_MAX = 3;
+const FAIR_MIN = 3, FAIR_MAX = 4;
