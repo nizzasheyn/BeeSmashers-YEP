@@ -34,6 +34,10 @@ const getSlots = (gid, t) => {
 };
 
 /* ---------- derived data ---------- */
+// Finale rotation: roster is a ring of 10. Shift k puts players 2k..2k+5 (wrapping) on court, so each plays 3 of 5 shifts.
+function finaleRotation(t) {
+  return Array.from({ length: 5 }, (_, k) => Array.from({ length: 6 }, (_, j) => pname(t, (2 * k + j) % ROSTER_SIZE)));
+}
 function gamesCount(t) {
   const c = Array(ROSTER_SIZE).fill(0);
   GAMES.forEach(g => getSlots(g.id, t).forEach(v => { if (v !== "") c[v]++; }));
@@ -141,7 +145,8 @@ function vPlayers() {
       h += `</div></div>`;
     });
   }
-  h += `<h3>Finale</h3><div class="card"><b>G9. Shuttle Stampede</b><div class="muted">Everyone plays: 5 per team on each court. No lineup needed. Decide who goes on Court A and Court B on the day.</div></div>`;
+  h += `<h3>Finale: G9. Shuttle Stampede</h3><div class="card"><div class="muted" style="margin-bottom:6px">6 per team on court at a time. 5 shifts of 2 minutes; everyone plays exactly 3 shifts. Roster order matters.</div>` +
+    finaleRotation(t).map((names, k) => `<div style="margin:4px 0"><b>Shift ${k + 1}:</b> ${names.map(esc).join(", ")}</div>`).join("") + `</div>`;
   h += `<button class="btn sec" id="autofill">Auto-fill a fair lineup</button><button class="btn red" id="clearlineup">Clear this team's lineup</button>`;
   return h;
 }

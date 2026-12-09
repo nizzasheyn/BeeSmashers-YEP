@@ -95,16 +95,16 @@ const GAMES = [
       "Crown bonus: 3 rally wins in a row = 2 points on the third win, then the king exits.",
       "First team to 11 or more wins."
     ] },
-  { id: "g9", n: 9, name: "Shuttle Stampede", round: 5, court: "A + B", slots: 10, everyone: true, format: "ALL players, 10 v 10 (5 per team on each court)",
-    twist: "Both courts, three shuttles in play at once. Every player is on court.",
+  { id: "g9", n: 9, name: "Shuttle Stampede", round: 5, court: "A + B", slots: 10, everyone: true, format: "Whole team, 6 v 6 on court at a time, rotating",
+    twist: "Two courts side by side, two shuttles in play, and a shuttle can cross ANY net at any time.",
     rules: [
-      "Each team puts 5 players on Court A and 5 on Court B (captains choose the split). Doubles court boundaries.",
-      "Three shuttles: Court A starts with two shuttles, Court B with one. At the halfway whistle the extra shuttle moves to the other court.",
-      "Any player may hit any shuttle on their side. Each side may hit a shuttle at most 2 times before it crosses the net.",
-      "Whenever a shuttle goes dead (lands in bounds, goes out, hits the net, or a fault), the other side scores 1 point for their TEAM.",
-      "The side that won the point restarts that shuttle straight away with an underhand serve from their half. No waiting for the other court.",
-      "Team points from both courts are added together. First team to 21, or the higher score at the 10-minute whistle, wins. A tie is settled by the next shuttle to go dead after the whistle.",
-      "Smashing is allowed, but aim away from people's faces and bodies.",
+      "Two courts side by side. Team A holds one end of both courts, Team B the other end. Each team spreads its 6 players across its two half-courts however it likes.",
+      "Two shuttles are in play at once. A shuttle may be hit over EITHER net, at any time. Players may hit any shuttle on their side.",
+      "Each side may touch a shuttle at most 2 times before it crosses a net.",
+      "A shuttle goes dead when it lands in bounds on a team's half-court, goes out, hits a net and drops, or a fault is called. The team it landed on (or whose player hit it out) concedes 1 point to the other team.",
+      "The scoring team serves the dead shuttle straight back into play, underhand from its baseline, over either net. No waiting.",
+      "Rotation so everyone plays equally: the game has 5 shifts of 2 minutes. Each shift, 2 players swap out and 2 swap in. Every player is on court for exactly 3 of the 5 shifts. Swaps happen on the whistle.",
+      "Total play time is 10 minutes. The team with more points at the end wins. A tie is settled by the next shuttle to go dead.",
       "Safety: crowded courts. Call 'mine!', keep swings short and controlled, and stop at once on the referee's whistle."
     ] }
 ];
