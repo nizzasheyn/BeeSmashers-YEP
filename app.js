@@ -103,7 +103,7 @@ function vGames() {
   let h = `<h2>Game Rules</h2>`;
   h += `<details><summary>General rules (all games)</summary><div class="body"><ol>${GENERAL_RULES.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div></details>`;
   GAMES.forEach(g => {
-    h += `<details><summary>G${g.n}. ${esc(g.name)}<div class="muted" style="font-weight:400">Round ${g.round} · Court ${g.court} · ${esc(g.format)}</div></summary><div class="body">
+    h += `<details><summary>G${g.n}. ${esc(g.name)}<div class="muted" style="font-weight:400">${g.round === 5 ? "Finale" : "Round " + g.round} · Court ${g.court} · ${esc(g.format)}</div></summary><div class="body">
       <div class="warnbox"><b>Twist:</b> ${esc(g.twist)}</div>
       <ol>${g.rules.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
       <div class="muted">First to 11 · sudden death at 10-10 · 15-minute cap</div></div></details>`;
@@ -119,15 +119,15 @@ function vPlayers() {
   let h = `<h2>Assign Players</h2>
   <div class="seg">${S.teams.map((tm, i) => `<button data-team="${i}" class="${i === t ? "on" : ""}">${esc(tm.name)}</button>`).join("")}</div>`;
   const counts = gamesCount(t), cl = clashes(t);
-  const needed = GAMES.reduce((a, g) => a + g.slots, 0);
-  h += `<div class="card"><div class="row sp"><b>Roster (${ROSTER_SIZE})</b><span class="muted">${needed} game slots to fill</span></div>
+  const needed = GAMES.filter(g => !g.everyone).reduce((a, g) => a + g.slots, 0);
+  h += `<div class="card"><div class="row sp"><b>Roster (${ROSTER_SIZE})</b><span class="muted">${needed} slots to fill + the Finale</span></div>
     <div class="muted" style="margin-bottom:6px">Type names. Empty names show as "Player N".</div>`;
   for (let i = 0; i < ROSTER_SIZE; i++) {
     const c = counts[i];
     const badge = c < FAIR_MIN ? `<span class="pill bad">${c} games</span>` : c > FAIR_MAX ? `<span class="pill bad">${c} games</span>` : `<span class="pill ok">${c} games</span>`;
     h += `<div class="row" style="margin-bottom:6px"><span class="muted" style="width:20px">${i + 1}</span><input type="text" data-roster="${i}" value="${esc(S.teams[t].players[i])}" placeholder="Player ${i + 1}" maxlength="30"><span style="min-width:72px;text-align:right">${badge}</span></div>`;
   }
-  h += `<div class="muted">Target: each player plays ${FAIR_MIN} to ${FAIR_MAX} games.</div></div>`;
+  h += `<div class="muted">Target: ${FAIR_MIN} games each, plus the Finale (everyone plays).</div></div>`;
   if (cl.length) h += `<div class="warnbox"><b>Check these:</b><br>${cl.map(esc).join("<br>")}</div>`;
   for (let r = 1; r <= 4; r++) {
     h += `<h3>Round ${r}</h3>`;
@@ -141,6 +141,7 @@ function vPlayers() {
       h += `</div></div>`;
     });
   }
+  h += `<h3>Finale</h3><div class="card"><b>G9. Shuttle Stampede</b><div class="muted">Everyone plays: 5 per team on each court. No lineup needed. Decide who goes on Court A and Court B on the day.</div></div>`;
   h += `<button class="btn sec" id="autofill">Auto-fill a fair lineup</button><button class="btn red" id="clearlineup">Clear this team's lineup</button>`;
   return h;
 }
