@@ -59,6 +59,14 @@ const getSlots = (gid, t) => {
 };
 
 /* ---------- derived data ---------- */
+// Players already used in another game of the same round, or in another slot of this game.
+function blockedFor(gid, slot, t) {
+  const g = GAMES.find(x => x.id === gid), out = new Set();
+  GAMES.filter(x => x.round === g.round).forEach(x => {
+    getSlots(x.id, t).forEach((v, k) => { if (v !== "" && !(x.id === gid && k === slot)) out.add(v); });
+  });
+  return out;
+}
 function gamesCount(t) {
   const c = Array(ROSTER_SIZE).fill(0);
   GAMES.forEach(g => getSlots(g.id, t).forEach(v => { if (v !== "") c[v]++; }));
@@ -170,10 +178,11 @@ function vPlayers() {
     h += `<h3>${r === 5 ? "Finale" : "Round " + r}</h3>`;
     GAMES.filter(g => g.round === r).forEach(g => {
       const sl = getSlots(g.id, t);
-      h += `<div class="card"><div class="row sp"><b>G${g.n}. ${esc(g.name)}</b><span class="pill">Court ${g.court}</span></div><div class="muted" style="margin-bottom:6px">${sz[g.id]} players needed</div><div class="slots">`;
+      h += `<div class="card"><div class="row sp"><b>G${g.n}. ${esc(g.name)}</b><span class="pill">Court ${g.court}</span></div><div class="muted" style="margin-bottom:6px">${sz[g.id]} players needed · players already in this round are hidden</div><div class="slots">`;
       sl.forEach((v, k) => {
+        const bl = blockedFor(g.id, k, t);
         h += `<select data-game="${g.id}" data-slot="${k}"><option value="">Slot ${k + 1}: pick</option>` +
-          idx.map(p => `<option value="${p}" ${v === p ? "selected" : ""}>${esc(pname(t, p))}</option>`).join("") + `</select>`;
+          idx.filter(p => v === p || !bl.has(p)).map(p => `<option value="${p}" ${v === p ? "selected" : ""}>${esc(pname(t, p))}</option>`).join("") + `</select>`;
       });
       h += `</div></div>`;
     });
@@ -248,8 +257,10 @@ document.addEventListener("change", e => {
   if (el.dataset.roster !== undefined) { S.teams[S.teamView].players[+el.dataset.roster] = el.value.trim(); save(); return render(); }
   if (el.dataset.game) {
     const g = el.dataset.game, t = S.teamView;
+    const slot = +el.dataset.slot;
+    if (el.value !== "" && blockedFor(g, slot, t).has(+el.value)) { toast(pname(t, +el.value) + " is already playing this round"); return render(); }
     S.lineups[g] = S.lineups[g] || {}; const arr = (S.lineups[g][t] = getSlots(g, t));
-    arr[+el.dataset.slot] = el.value === "" ? "" : +el.value; save(); return render();
+    arr[slot] = el.value === "" ? "" : +el.value; save(); return render();
   }
   if (el.dataset.res) {
     const r = (S.results[el.dataset.res] = S.results[el.dataset.res] || { a: "", b: "" });

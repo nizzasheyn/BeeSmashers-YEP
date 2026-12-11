@@ -1,5 +1,5 @@
 // Offline cache so the app still opens on weak venue wifi. Bump VERSION when you change files.
-const VERSION = "yep-v9";
+const VERSION = "yep-v10";
 const FILES = ["./", "index.html", "style.css", "data.js", "app.js", "manifest.webmanifest", "icon.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
