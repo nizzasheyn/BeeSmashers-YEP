@@ -21,16 +21,41 @@ function load() {
   } catch (e) {}
   return fresh();
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { SZ = null; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200);
 }
 const pname = (t, i) => (S.teams[t].players[i] || "").trim() || "Player " + (i + 1);
+const named = (t, i) => (S.teams[t].players[i] || "").trim() !== "";
+const namedIdx = t => [...Array(ROSTER_SIZE).keys()].filter(i => named(t, i));
+
+// Players per game, so both sides are equal. Uses the smaller of the two named rosters.
+// If a round needs more players than are named, the games with the most room are trimmed first.
+let SZ = null;
+function sizes() {
+  if (SZ) return SZ;
+  const ns = [0, 1].map(t => namedIdx(t).length).filter(n => n > 0);
+  const m = ns.length ? Math.min(...ns) : ROSTER_SIZE;
+  const size = {};
+  for (let r = 1; r <= 5; r++) {
+    const gs = GAMES.filter(g => g.round === r);
+    gs.forEach(g => { size[g.id] = Math.min(g.slots, m); });
+    const total = () => gs.reduce((a, g) => a + size[g.id], 0);
+    while (total() > m) {
+      const c = gs.filter(g => size[g.id] > g.min).sort((a, b) => (size[b.id] - b.min) - (size[a.id] - a.min))[0];
+      if (!c) break;
+      size[c.id]--;
+    }
+  }
+  return (SZ = size);
+}
 const getSlots = (gid, t) => {
-  const g = GAMES.find(x => x.id === gid);
   const arr = (S.lineups[gid] && S.lineups[gid][t]) || [];
-  return Array.from({ length: g.slots }, (_, k) => (arr[k] === undefined ? "" : arr[k]));
+  return Array.from({ length: sizes()[gid] }, (_, k) => {
+    const v = arr[k];
+    return v === undefined || v === "" || !named(t, v) ? "" : v;
+  });
 };
 
 /* ---------- derived data ---------- */
@@ -41,7 +66,7 @@ function gamesCount(t) {
 }
 function clashes(t) {
   const out = [];
-  for (let p = 0; p < ROSTER_SIZE; p++) {
+  for (const p of namedIdx(t)) {
     for (let r = 1; r <= 5; r++) {
       const gs = GAMES.filter(g => g.round === r && getSlots(g.id, t).includes(p));
       if (gs.length > 1) out.push(`${pname(t, p)} is in two Round ${r} games (G${gs.map(g => g.n).join(" and G")})`);
@@ -118,30 +143,42 @@ function vPlayers() {
   const t = S.teamView;
   let h = `<h2>Assign Players</h2>
   <div class="seg">${S.teams.map((tm, i) => `<button data-team="${i}" class="${i === t ? "on" : ""}">${esc(tm.name)}</button>`).join("")}</div>`;
-  const counts = gamesCount(t), cl = clashes(t);
-  const needed = GAMES.reduce((a, g) => a + g.slots, 0);
-  h += `<div class="card"><div class="row sp"><b>Roster (${ROSTER_SIZE})</b><span class="muted">${needed} game slots to fill</span></div>
-    <div class="muted" style="margin-bottom:6px">Type names. Empty names show as "Player N".</div>`;
+  const counts = gamesCount(t), cl = clashes(t), idx = namedIdx(t), sz = sizes();
+  const total = counts.reduce((a, b) => a + b, 0), n = idx.length;
+  const lo = n ? Math.floor(total / n) : 0, hi = n ? Math.ceil(total / n) : 0;
+  const needed = GAMES.reduce((a, g) => a + sz[g.id], 0);
+  h += `<div class="card"><div class="row sp"><b>Roster (${n} named)</b><span class="muted">${needed} game slots</span></div>
+    <div class="muted" style="margin-bottom:6px">Type names for players who are here. Leave no-shows blank and they are skipped everywhere.</div>`;
   for (let i = 0; i < ROSTER_SIZE; i++) {
-    const c = counts[i];
-    const badge = c < FAIR_MIN ? `<span class="pill bad">${c} games</span>` : c > FAIR_MAX ? `<span class="pill bad">${c} games</span>` : `<span class="pill ok">${c} games</span>`;
-    h += `<div class="row" style="margin-bottom:6px"><span class="muted" style="width:20px">${i + 1}</span><input type="text" data-roster="${i}" value="${esc(S.teams[t].players[i])}" placeholder="Player ${i + 1}" maxlength="30"><span style="min-width:72px;text-align:right">${badge}</span></div>`;
+    let badge = "";
+    if (named(t, i)) { const c = counts[i]; badge = `<span class="pill ${c < lo || c > hi ? "bad" : "ok"}">${c} game${c === 1 ? "" : "s"}</span>`; }
+    h += `<div class="row" style="margin-bottom:6px"><span class="muted" style="width:20px">${i + 1}</span><input type="text" data-roster="${i}" value="${esc(S.teams[t].players[i])}" placeholder="Player ${i + 1} (blank = not here)" maxlength="30"><span style="min-width:72px;text-align:right">${badge}</span></div>`;
   }
-  h += `<div class="muted">Target: ${FAIR_MIN} to ${FAIR_MAX} games each.</div></div>`;
-  if (cl.length) h += `<div class="warnbox"><b>Check these:</b><br>${cl.map(esc).join("<br>")}</div>`;
+  h += n ? `<div class="muted">Fair target: ${lo === hi ? lo : lo + " to " + hi} games each.</div></div>` : `<div class="muted">Type at least one name to start.</div></div>`;
+  const warn = [...cl];
+  for (let r = 1; r <= 5; r++) {
+    const need = GAMES.filter(g => g.round === r).reduce((a, g) => a + g.min, 0);
+    if (n && n < need) warn.push(`${r === 5 ? "Finale" : "Round " + r} needs at least ${need} players to run every game, but only ${n} are named.`);
+  }
+  GAMES.forEach(g => {
+    const f = [0, 1].map(x => getSlots(g.id, x).filter(v => v !== "").length);
+    if (f[0] !== f[1] && f[0] + f[1] > 0) warn.push(`G${g.n} ${g.name}: ${S.teams[0].name} has ${f[0]}, ${S.teams[1].name} has ${f[1]} (sides are unequal).`);
+  });
+  if (GAMES.some(g => sz[g.id] < g.slots)) h += `<div class="warnbox">Fewer players are named than a full lineup needs, so some games are smaller than planned.</div>`;
+  if (warn.length) h += `<div class="warnbox"><b>Check these:</b><br>${warn.map(esc).join("<br>")}</div>`;
   for (let r = 1; r <= 5; r++) {
     h += `<h3>${r === 5 ? "Finale" : "Round " + r}</h3>`;
     GAMES.filter(g => g.round === r).forEach(g => {
       const sl = getSlots(g.id, t);
-      h += `<div class="card"><div class="row sp"><b>G${g.n}. ${esc(g.name)}</b><span class="pill">Court ${g.court}</span></div><div class="muted" style="margin-bottom:6px">${g.slots} players needed</div><div class="slots">`;
+      h += `<div class="card"><div class="row sp"><b>G${g.n}. ${esc(g.name)}</b><span class="pill">Court ${g.court}</span></div><div class="muted" style="margin-bottom:6px">${sz[g.id]} players needed</div><div class="slots">`;
       sl.forEach((v, k) => {
         h += `<select data-game="${g.id}" data-slot="${k}"><option value="">Slot ${k + 1}: pick</option>` +
-          Array.from({ length: ROSTER_SIZE }, (_, p) => `<option value="${p}" ${v === p ? "selected" : ""}>${esc(pname(t, p))}</option>`).join("") + `</select>`;
+          idx.map(p => `<option value="${p}" ${v === p ? "selected" : ""}>${esc(pname(t, p))}</option>`).join("") + `</select>`;
       });
       h += `</div></div>`;
     });
   }
-  h += `<button class="btn sec" id="autofill">Auto-fill a fair lineup</button><button class="btn red" id="clearlineup">Clear this team's lineup</button>`;
+  h += `<button class="btn sec" id="autofill">Auto-fill a fair lineup (named players only)</button><button class="btn red" id="clearlineup">Clear this team's lineup</button>`;
   return h;
 }
 
@@ -228,28 +265,30 @@ document.addEventListener("change", e => {
 
 function autofill() {
   const t = S.teamView;
-  Object.entries(buildFair()).forEach(([gid, arr]) => {
+  if (!namedIdx(t).length) return toast("Type some player names first");
+  Object.entries(buildFair(t)).forEach(([gid, arr]) => {
     S.lineups[gid] = S.lineups[gid] || {};
     S.lineups[gid][t] = arr;
   });
   save(); render(); toast("Lineup filled. Adjust as needed.");
 }
-// Fixed rotation for 10 players, never two games in the same round (Finale is its own round).
-// Values are player indexes (0-9). Slot counts match the games in data.js.
-const FAIR_PLAN = {
-  g1: [0, 1, 2],              // R1 Court A
-  g2: [3, 4, 5],              // R1 Court B
-  g3: [6, 7],                 // R2
-  g4: [8, 9, 0],              // R2
-  g5: [0, 1, 2, 3, 4, 5],     // R3
-  g6: [6, 7, 8, 9],           // R3
-  g7: [1, 2, 3],              // R4
-  g8: [4, 5, 6, 7, 8, 9, 0],  // R4
-  g9: [6, 7, 8, 9, 1, 2]      // Finale
-};
-function buildFair() {
-  const res = {};
-  GAMES.forEach(g => { res[g.id] = (FAIR_PLAN[g.id] || []).slice(0, g.slots); });
+// Fair fill from the named players only. Each round, the least-played available players are picked first.
+// Nobody plays two games in the same round, and the two courts in a round never share a player.
+function buildFair(t) {
+  const idx = namedIdx(t), sz = sizes(), cnt = {}, res = {};
+  idx.forEach(p => { cnt[p] = 0; });
+  for (let r = 1; r <= 5; r++) {
+    const used = new Set();
+    GAMES.filter(g => g.round === r).sort((a, b) => sz[b.id] - sz[a.id] || a.n - b.n).forEach(g => {
+      const pick = [];
+      for (let k = 0; k < sz[g.id]; k++) {
+        const c = idx.filter(p => !used.has(p)).sort((a, b) => cnt[a] - cnt[b] || a - b)[0];
+        if (c === undefined) break;
+        pick.push(c); used.add(c); cnt[c]++;
+      }
+      res[g.id] = pick;
+    });
+  }
   return res;
 }
 

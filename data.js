@@ -15,7 +15,7 @@ const GENERAL_RULES = [
 
 // round: 1-5 (5 = finale). court: A or B. slots: players needed per team.
 const GAMES = [
-  { id: "g1", n: 1, name: "Hit & Pose", round: 1, court: "A", slots: 3, format: "3 v 3 (Court A)",
+  { id: "g1", n: 1, name: "Hit & Pose", round: 1, court: "A", slots: 3, min: 3, format: "3 v 3 (Court A)",
     twist: "After every hit, act out your sport. And the player who just returned cannot make the next return for their side.",
     rules: [
       "3 v 3 on the doubles court. Smashing is allowed. Games 1 and 2 are played at the same time, one on each court, and each is scored separately.",
@@ -27,7 +27,7 @@ const GAMES = [
       "Faults (point to the other side): breaking the rotation, skipping or a lazy pose (referee and crowd decide), plus any normal fault.",
       "Players rotate one position clockwise after each point."
     ] },
-  { id: "g2", n: 2, name: "Hit & Pose", round: 1, court: "B", slots: 3, format: "3 v 3 (Court B)",
+  { id: "g2", n: 2, name: "Hit & Pose", round: 1, court: "B", slots: 3, min: 3, format: "3 v 3 (Court B)",
     twist: "After every hit, act out your sport. And the player who just returned cannot make the next return for their side.",
     rules: [
       "3 v 3 on the doubles court. Smashing is allowed. Games 1 and 2 are played at the same time, one on each court, and each is scored separately.",
@@ -39,7 +39,7 @@ const GAMES = [
       "Faults (point to the other side): breaking the rotation, skipping or a lazy pose (referee and crowd decide), plus any normal fault.",
       "Players rotate one position clockwise after each point."
     ] },
-  { id: "g3", n: 3, name: "Wrong Hand Friday", round: 2, court: "A", slots: 2, format: "2 v 2",
+  { id: "g3", n: 3, name: "Wrong Hand Friday", round: 2, court: "A", slots: 2, min: 2, format: "2 v 2",
     twist: "Everyone plays with their non-dominant hand, including serves.",
     rules: [
       "Racket stays in the non-dominant hand for the whole game.",
@@ -47,7 +47,17 @@ const GAMES = [
       "Tell the referee your dominant hand before the game.",
       "Ambidextrous: use the hand you write with less. Referee decides."
     ] },
-  { id: "g4", n: 4, name: "The Third Wheel", round: 2, court: "B", slots: 3, format: "3 v 3 (linked trios)",
+  { id: "g4", n: 4, name: "Midcourt Crisis", round: 2, court: "B", slots: 6, min: 3, format: "Whole team v whole team (6 each)",
+    twist: "Midcourt returns only. No smashing and no drop shots. Hit once, then go to the back of your line.",
+    rules: [
+      "One player per side on court. The rest wait in a line behind the baseline.",
+      "Legal landing area: singles side boundaries, from the FRONT service line to the DOUBLES BACK service line. Lines are in.",
+      "A shot landing outside that area is a fault by the hitter.",
+      "No smashes and no drop shots (anything landing in front of the front service line).",
+      "After you hit, leave the court and join the back of your line. The next player steps in.",
+      "Two players of the same side hitting in one exchange = fault."
+    ] },
+  { id: "g5", n: 5, name: "The Third Wheel", round: 3, court: "A", slots: 3, min: 3, format: "3 v 3 (linked trios)",
     twist: "Two outer players hold a racket in one hand and hold the middle player with the other. The middle player has no racket.",
     rules: [
       "Trio stands in a line: hitter, middle player, hitter.",
@@ -58,17 +68,7 @@ const GAMES = [
       "Uncomfortable? Swap out between rallies. Keep it light and respectful.",
       "Move in a controlled way. Let go if anyone loses balance."
     ] },
-  { id: "g5", n: 5, name: "Midcourt Crisis", round: 3, court: "A", slots: 6, format: "Whole team v whole team (6 each)",
-    twist: "Midcourt returns only. No smashing and no drop shots. Hit once, then go to the back of your line.",
-    rules: [
-      "One player per side on court. The rest wait in a line behind the baseline.",
-      "Legal landing area: singles side boundaries, from the FRONT service line to the DOUBLES BACK service line. Lines are in.",
-      "A shot landing outside that area is a fault by the hitter.",
-      "No smashes and no drop shots (anything landing in front of the front service line).",
-      "After you hit, leave the court and join the back of your line. The next player steps in.",
-      "Two players of the same side hitting in one exchange = fault."
-    ] },
-  { id: "g6", n: 6, name: "Sit Happens", round: 3, court: "B", slots: 4, format: "4 v 4, seated on the floor",
+  { id: "g6", n: 6, name: "Sit Happens", round: 3, court: "B", slots: 4, min: 3, format: "4 v 4, seated on the floor",
     twist: "Stay on the floor. No standing or kneeling. Rolling is allowed.",
     rules: [
       "Singles width, half-length court. Net lowered if possible.",
@@ -78,7 +78,7 @@ const GAMES = [
       "Max 2 hits per team per return. A third touch is a fault.",
       "No pushing or tackling. Keep rackets low."
     ] },
-  { id: "g7", n: 7, name: "Double Trouble", round: 4, court: "A", slots: 3, format: "3 v 3",
+  { id: "g7", n: 7, name: "Double Trouble", round: 4, court: "A", slots: 3, min: 3, format: "3 v 3",
     twist: "Two shuttles are in play at once. If either one goes dead, the rally ends.",
     rules: [
       "On 'GO!' both servers serve at the same time, one shuttle each.",
@@ -88,7 +88,7 @@ const GAMES = [
       "Simultaneous dead shuttles on opposite sides, or a mid-air collision = let (replay).",
       "Smashing allowed."
     ] },
-  { id: "g8", n: 8, name: "Long Live the King", round: 4, court: "B", slots: 7, format: "Team relay, singles (7 each)",
+  { id: "g8", n: 8, name: "Long Live the King", round: 4, court: "B", slots: 7, min: 3, format: "Team relay, singles (7 each)",
     twist: "Winner stays, loser goes to the back of the line.",
     rules: [
       "One player per side on court, singles, full court. Others queue behind the baseline.",
@@ -98,7 +98,7 @@ const GAMES = [
       "Crown bonus: 3 rally wins in a row = 2 points on the third win, then the king exits.",
       "First team to 11 or more wins."
     ] },
-  { id: "g9", n: 9, name: "Shuttle Stampede", round: 5, court: "A + B", slots: 6, format: "6 v 6, both courts side by side",
+  { id: "g9", n: 9, name: "Shuttle Stampede", round: 5, court: "A + B", slots: 6, min: 4, format: "6 v 6, both courts side by side",
     twist: "Two courts side by side, two shuttles in play, and a shuttle can cross ANY net at any time.",
     rules: [
       "Two courts side by side. Each team holds one end of both courts and spreads its 6 players across its two half-courts however it likes.",
@@ -115,7 +115,7 @@ const SCHEDULE = [
   { id: "ci", name: "Check-in & warm-up", min: 20, note: "Collect balances, raffle tickets. Hand out sport cards to anyone without sports attire." },
   { id: "r1", name: "Round 1", min: 20, round: 1 },
   { id: "r2", name: "Round 2", min: 20, round: 2 },
-  { id: "b1", name: "Break 1", min: 15, note: "Raffle draw #1. Best Attire runway and voting opens. Set up Court B for Sit Happens (mats, lowered net)." },
+  { id: "b1", name: "Break 1", min: 15, note: "Raffle draw #1. Best Attire runway and voting opens. Set up Court B for Sit Happens (mats, lowered net) before Round 3." },
   { id: "r3", name: "Round 3", min: 20, round: 3 },
   { id: "r4", name: "Round 4", min: 20, round: 4 },
   { id: "b2", name: "Break 2", min: 10, note: "Raffle draw #2. Best Attire voting closes." },
@@ -140,4 +140,3 @@ const EXTRAS = [
 ];
 
 const ROSTER_SIZE = 10; // players per team
-const FAIR_MIN = 3, FAIR_MAX = 4;
